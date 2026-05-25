@@ -1,0 +1,38 @@
+services:
+  redis:
+    image: redis:8.6
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - ld-relay-net
+
+  redisinsight:
+    image: redis/redisinsight:3.4
+    restart: unless-stopped
+    ports:
+      - "5540:5540"
+    depends_on:
+      - redis
+    networks:
+      - ld-relay-net
+
+  ld-relay:
+    image: launchdarkly/ld-relay:9.0.0-rc.3
+    restart: unless-stopped
+    ports:
+      - "8030:8030"
+    depends_on:
+      - redis
+    volumes:
+      - ./docker/ld-relay.conf:/ldr/ld-relay.conf:ro
+    networks:
+      - ld-relay-net
+
+volumes:
+  redis-data:
+
+networks:
+  ld-relay-net:
